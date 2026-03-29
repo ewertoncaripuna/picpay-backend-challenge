@@ -23,11 +23,9 @@ public class User {
     @Column(nullable = false, unique = true)
     private String cpf;
 
-    @NonNull
     @Column(nullable = false)
     private String email;
 
-    @NonNull
     @Column(nullable = false)
     private String password;
 
