@@ -1,13 +1,13 @@
-package dev.picpay.app.domain.model;
+package dev.picpay.app.domain.entity;
 
-import dev.picpay.app.domain.Exception.InsufficientBalanceException;
+import dev.picpay.app.domain.exception.InsufficientBalanceException;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Getter
@@ -28,10 +28,10 @@ public class Wallet {
     private BigDecimal balance = BigDecimal.ZERO;
 
     @CreationTimestamp
-    private LocalDateTime createdAt;
+    private OffsetDateTime createdAt;
 
     @UpdateTimestamp
-    private LocalDateTime updatedAt;
+    private OffsetDateTime updatedAt;
 
     public Wallet(User user){
         this.user = user;

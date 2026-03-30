@@ -1,4 +1,4 @@
-package dev.picpay.app.domain.model;
+package dev.picpay.app.domain.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
