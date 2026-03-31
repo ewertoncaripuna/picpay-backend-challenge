@@ -9,12 +9,9 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Getter
-@Setter
-@Builder
 @Entity
-@NoArgsConstructor
-@AllArgsConstructor
-@Table( name = "tb_user")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "tb_user")
 public class User {
 
     @Id
@@ -44,5 +41,24 @@ public class User {
 
     @UpdateTimestamp
     private OffsetDateTime updatedAt;
+
+    public static User create(
+            String name,
+            String document,
+            String email,
+            String password,
+            UserType type
+    ) {
+
+        User user = new User();
+
+        user.name = name;
+        user.document = document;
+        user.email = email;
+        user.password = password;
+        user.type = type;
+
+        return user;
+    }
 
 }

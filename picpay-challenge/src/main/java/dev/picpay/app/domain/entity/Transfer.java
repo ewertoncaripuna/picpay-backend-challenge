@@ -1,5 +1,7 @@
 package dev.picpay.app.domain.entity;
 
+import dev.picpay.app.domain.exception.transfer.PayeeWalletRequiredException;
+import dev.picpay.app.domain.exception.transfer.PayerWalletRequiredException;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -32,6 +34,32 @@ public class Transfer {
     @Column(nullable = false, updatable = false)
     @CreationTimestamp
     private OffsetDateTime createdAt;
+
+
+    public static Transfer create(
+            Wallet payer,
+            Wallet payee,
+            BigDecimal amount
+    ) {
+
+        if (payer == null)
+            throw new PayerWalletRequiredException();
+
+        if (payee == null)
+            throw new PayeeWalletRequiredException();
+
+        if (amount == null || amount.signum() <= 0)
+            throw new IllegalArgumentException("Amount must be positive");
+
+        Transfer transfer = new Transfer();
+
+        transfer.payer = payer;
+        transfer.payee = payee;
+        transfer.amount = amount;
+
+        return transfer;
+    }
+
 
     @Override
     public boolean equals(Object o) {
