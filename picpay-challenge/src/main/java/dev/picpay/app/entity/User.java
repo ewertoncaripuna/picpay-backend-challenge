@@ -1,4 +1,4 @@
-package dev.picpay.app.domain.entity;
+package dev.picpay.app.entity;
 
 import dev.picpay.app.enums.UserType;
 import jakarta.persistence.*;
@@ -24,7 +24,7 @@ public class User {
     @Column(nullable = false, unique = true, length = 18)
     private String document;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false, unique = true, length = 100)
     private String email;
 
     @Column(nullable = false)
@@ -34,6 +34,7 @@ public class User {
     private Wallet wallet;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private UserType type;
 
     @CreationTimestamp
@@ -59,6 +60,10 @@ public class User {
         user.type = type;
 
         return user;
+    }
+
+    public boolean canTransfer() {
+        return this.type == UserType.COMMON;
     }
 
 }

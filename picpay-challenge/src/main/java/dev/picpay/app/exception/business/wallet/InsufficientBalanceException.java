@@ -1,6 +1,6 @@
-package dev.picpay.app.domain.exception.wallet;
+package dev.picpay.app.exception.business.wallet;
 
-import dev.picpay.app.domain.exception.BusinessException;
+import dev.picpay.app.exception.business.BusinessException;
 
 public class InsufficientBalanceException extends BusinessException {
 

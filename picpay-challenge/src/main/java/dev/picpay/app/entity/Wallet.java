@@ -1,6 +1,6 @@
-package dev.picpay.app.domain.entity;
+package dev.picpay.app.entity;
 
-import dev.picpay.app.domain.exception.wallet.InsufficientBalanceException;
+import dev.picpay.app.exception.business.wallet.InsufficientBalanceException;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

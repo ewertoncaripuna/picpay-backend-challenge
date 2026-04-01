@@ -1,6 +1,6 @@
-package dev.picpay.app.domain.exception.transfer;
+package dev.picpay.app.exception.business.transfer;
 
-import dev.picpay.app.domain.exception.BusinessException;
+import dev.picpay.app.exception.business.BusinessException;
 
 public class PayerWalletRequiredException extends BusinessException {
 

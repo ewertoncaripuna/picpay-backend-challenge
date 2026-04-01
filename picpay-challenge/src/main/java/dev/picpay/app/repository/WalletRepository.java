@@ -1,6 +1,6 @@
-package dev.picpay.app.domain.repository;
+package dev.picpay.app.repository;
 
-import dev.picpay.app.domain.entity.Wallet;
+import dev.picpay.app.entity.Wallet;
 
 import java.util.Optional;
 import java.util.UUID;

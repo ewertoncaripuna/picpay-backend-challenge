@@ -1,4 +1,4 @@
-package dev.picpay.app.domain.exception;
+package dev.picpay.app.exception.business;
 
 public abstract class BusinessException extends RuntimeException {
 
