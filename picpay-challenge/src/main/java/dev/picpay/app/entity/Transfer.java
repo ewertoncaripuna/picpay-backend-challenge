@@ -3,6 +3,7 @@ package dev.picpay.app.entity;
 import dev.picpay.app.exception.business.transfer.AmountPositiveValueException;
 import dev.picpay.app.exception.business.transfer.PayeeWalletRequiredException;
 import dev.picpay.app.exception.business.transfer.PayerWalletRequiredException;
+import dev.picpay.app.exception.business.transfer.SameWalletTransferException;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -46,6 +47,9 @@ public class Transfer {
 
         if (amount == null || amount.signum() <= 0)
             throw new AmountPositiveValueException();
+
+        if (payer.equals(payee))
+            throw new SameWalletTransferException(payer.getId());
 
         Transfer transfer = new Transfer();
 
