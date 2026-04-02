@@ -14,11 +14,11 @@ public class AuthorizationServiceImpl implements AuthorizationService {
     @Override
     public void authorize() {
 
-        //boolean authorized = authorizationClient.authorize();
+       boolean authorized = authorizationClient.authorize();
 
-       // if (!authorized) {
+        if (!authorized) {
             throw new UnauthorizedTransferException();
-        //}
+        }
 
     }
 }
