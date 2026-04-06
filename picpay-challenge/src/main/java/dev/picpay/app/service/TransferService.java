@@ -17,20 +17,17 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class TransferService {
 
-    private final WalletRepository walletRepository;
+    private final WalletService walletService;
     private final TransferRepository transferRepository;
     private final AuthorizationService authorizationService;
+    private final NotificationService notificationService;
 
     @Transactional
     public Transfer transfer(TransferRequestDto request) {
 
-        Wallet payer = walletRepository.findById(request.payerId())
-                .orElseThrow(() ->
-                        new WalletNotFoundException("payer", request.payerId()));
+        Wallet payer = walletService.findPayer(request.payerId());
 
-        Wallet payee = walletRepository.findById(request.payeeId())
-                .orElseThrow(() ->
-                        new WalletNotFoundException("payee", request.payeeId()));
+        Wallet payee = walletService.findPayee(request.payeeId());
 
         if (!payer.getUser().canTransfer())
             throw new MerchantCannotTransferException();
@@ -43,7 +40,7 @@ public class TransferService {
         transferRepository.save(transfer);
 
         try {
-            //notificationService.notify(payee);
+           notificationService.notifyTransfer(transfer);
         } catch (Exception ignored) {}
 
 

@@ -62,6 +62,10 @@ public class User {
         return user;
     }
 
+    public void assignWallet(Wallet wallet) {
+        this.wallet = wallet;
+    }
+
     public boolean canTransfer() {
         return this.type == UserType.COMMON;
     }

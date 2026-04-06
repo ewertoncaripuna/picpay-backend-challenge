@@ -9,7 +9,7 @@ spring:
 
   jpa:
     hibernate:
-      dll-auto: update
+      ddl-auto: update
     show-sql: true
 
     properties:

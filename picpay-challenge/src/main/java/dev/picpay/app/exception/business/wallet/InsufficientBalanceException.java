@@ -5,7 +5,7 @@ import dev.picpay.app.exception.business.BusinessException;
 public class InsufficientBalanceException extends BusinessException {
 
     public InsufficientBalanceException(){
-        super("Saldo Insuficiente");
+        super("Insufficient balance");
     }
 
 }
