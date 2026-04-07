@@ -1,9 +1,10 @@
 package dev.picpay.app.exception.business.user;
 
+import dev.picpay.app.enums.ErrorCode;
 import dev.picpay.app.exception.business.BusinessException;
 
 public class DocumentAlreadyExistsException extends BusinessException {
     public DocumentAlreadyExistsException(String document) {
-        super("Document already exists: " + document);
+        super(ErrorCode.DOCUMENT_ALREADY_EXISTS,"Document already exists: " + document);
     }
 }

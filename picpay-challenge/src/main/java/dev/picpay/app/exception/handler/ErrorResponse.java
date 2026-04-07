@@ -1,19 +1,39 @@
 package dev.picpay.app.exception.handler;
-
+import dev.picpay.app.enums.ErrorCode;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 public record ErrorResponse(
-        String message,
+
+        LocalDateTime timestamp,
         int status,
+        String error,
+        ErrorCode code,
+        List<String> messages,
         String path
+
 ) {
 
-    public static ErrorResponse of(Exception ex, HttpServletRequest request) {
+    public static ErrorResponse of(
+            String error,
+            ErrorCode code,
+            List<String> messages,
+            HttpStatus status,
+            HttpServletRequest request
+    ) {
+
         return new ErrorResponse(
-                ex.getMessage(),
-                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                LocalDateTime.now(),
+                status.value(),
+                error,
+                code,
+                messages,
                 request.getRequestURI()
         );
     }
+
 }
+

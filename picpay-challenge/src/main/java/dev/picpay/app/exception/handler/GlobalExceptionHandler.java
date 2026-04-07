@@ -1,6 +1,7 @@
 package dev.picpay.app.exception.handler;
 
 
+import dev.picpay.app.enums.ErrorCode;
 import dev.picpay.app.exception.business.BusinessException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -9,8 +10,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
+
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -21,22 +22,56 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
 
-        return ResponseEntity
-                .badRequest()
-                .body(ErrorResponse.of(ex, request));
+        ErrorResponse error = ErrorResponse.of(
+                "Business Error", ex.getCode(),
+                List.of(ex.getMessage()),
+                HttpStatus.BAD_REQUEST,
+                request
+        );
+
+        return ResponseEntity.badRequest().body(error);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, String>> handleValidationErrors(
-            MethodArgumentNotValidException ex
+    public ResponseEntity<ErrorResponse> handleValidationException(
+            MethodArgumentNotValidException ex,
+            HttpServletRequest request
     ) {
 
-        Map<String, String> errors = new HashMap<>();
+        List<String> messages = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(error ->
+                        error.getField() + ": " + error.getDefaultMessage()
+                )
+                .toList();
 
-        ex.getBindingResult().getFieldErrors().forEach(error ->
-                errors.put(error.getField(), error.getDefaultMessage())
+        ErrorResponse error = ErrorResponse.of(
+                "Validation Error", ErrorCode.VALIDATION_ERROR,
+                messages,
+                HttpStatus.BAD_REQUEST,
+                request
         );
 
-        return ResponseEntity.badRequest().body(errors);
+        return ResponseEntity.badRequest().body(error);
     }
+
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleGenericException(
+            Exception ex,
+            HttpServletRequest request
+    ) {
+
+        ErrorResponse error = ErrorResponse.of(
+                "Internal Server Error", ErrorCode.INTERNAL_ERROR,
+                List.of("Unexpected error occurred"),
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                request
+        );
+
+        return ResponseEntity.internalServerError().body(error);
+    }
+
+
 }
