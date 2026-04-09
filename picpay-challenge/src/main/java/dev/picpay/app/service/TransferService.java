@@ -3,11 +3,8 @@ package dev.picpay.app.service;
 
 import dev.picpay.app.entity.Transfer;
 import dev.picpay.app.entity.Wallet;
-import dev.picpay.app.exception.business.transfer.SameWalletTransferException;
 import dev.picpay.app.exception.business.user.MerchantCannotTransferException;
-import dev.picpay.app.exception.business.wallet.WalletNotFoundException;
 import dev.picpay.app.repository.TransferRepository;
-import dev.picpay.app.repository.WalletRepository;
 import dev.picpay.app.web.dto.TransferRequestDto;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
