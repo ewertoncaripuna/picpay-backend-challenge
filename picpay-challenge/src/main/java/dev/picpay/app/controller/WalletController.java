@@ -31,7 +31,20 @@ public class WalletController {
     }
 
     @PostMapping("/deposit")
-    public void deposit(@RequestBody DepositRequestDto request) {
-        walletService.deposit(request.walletId(), request.amount());
+    public ResponseEntity<WalletResponseDto> deposit(
+            @RequestBody DepositRequestDto request
+    ) {
+
+        Wallet wallet = walletService.deposit(
+                request.walletId(),
+                request.amount()
+        );
+
+        return ResponseEntity.ok(
+                new WalletResponseDto(
+                        wallet.getId(),
+                        wallet.getBalance()
+                )
+        );
     }
 }

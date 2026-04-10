@@ -42,10 +42,16 @@ public class WalletService {
 
 
     @Transactional
-    public void deposit(UUID walletId, BigDecimal amount) {
+    public Wallet deposit(UUID walletId, BigDecimal amount) {
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Invalid deposit amount");
+        }
 
         Wallet wallet = findById(walletId);
 
         wallet.credit(amount);
+
+        return wallet;
     }
 }
