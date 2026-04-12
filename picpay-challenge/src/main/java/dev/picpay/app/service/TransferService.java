@@ -6,6 +6,7 @@ import dev.picpay.app.entity.Wallet;
 import dev.picpay.app.exception.business.user.MerchantCannotTransferException;
 import dev.picpay.app.repository.TransferRepository;
 import dev.picpay.app.web.dto.TransferRequestDto;
+import dev.picpay.app.web.dto.TransferResponseDto;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,7 +21,7 @@ public class TransferService {
     private final NotificationService notificationService;
 
     @Transactional
-    public Transfer transfer(TransferRequestDto request) {
+    public TransferResponseDto transfer(TransferRequestDto request) {
 
         Wallet payer = walletService.findPayer(request.payerId());
 
@@ -40,8 +41,13 @@ public class TransferService {
            notificationService.notifyTransfer(transfer);
         } catch (Exception ignored) {}
 
-
-        return transfer;
+        return new TransferResponseDto(
+                transfer.getId(),
+                payer.getId(),
+                payee.getId(),
+                transfer.getAmount(),
+                transfer.getCreatedAt()
+        );
     }
 }
 

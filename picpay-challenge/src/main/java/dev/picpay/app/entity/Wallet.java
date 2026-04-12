@@ -28,9 +28,11 @@ public class Wallet {
     private BigDecimal balance = BigDecimal.ZERO;
 
     @CreationTimestamp
+    @Column(updatable = false, nullable = false)
     private OffsetDateTime createdAt;
 
     @UpdateTimestamp
+    @Column(nullable = false)
     private OffsetDateTime updatedAt;
 
     public Wallet(User user){

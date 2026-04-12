@@ -13,14 +13,22 @@ public class AuthorizationClient {
 
     public boolean authorize() {
 
-        AuthorizationResponseDto response =
-                authorizationRestClient.get()
-                        .uri("/authorize")
-                        .retrieve()
-                        .body(AuthorizationResponseDto.class);
+        try {
 
-        return response != null &&
-                response.data() != null &&
-                response.data().authorization();
+            AuthorizationResponseDto response =
+                    authorizationRestClient.get()
+                            .uri("/authorize")
+                            .retrieve()
+                            .body(AuthorizationResponseDto.class);
+
+            return response != null &&
+                    response.data() != null &&
+                    response.data().authorization();
+
+        } catch (Exception ex) {
+
+            return false;
+
+        }
     }
 }

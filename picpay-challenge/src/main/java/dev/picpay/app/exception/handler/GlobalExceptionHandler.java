@@ -23,13 +23,14 @@ public class GlobalExceptionHandler {
     ) {
 
         ErrorResponse error = ErrorResponse.of(
-                "Business Error", ex.getCode(),
+                ex.getStatus().getReasonPhrase(),
+                ex.getCode(),
                 List.of(ex.getMessage()),
-                HttpStatus.BAD_REQUEST,
+                ex.getStatus(),
                 request
         );
 
-        return ResponseEntity.badRequest().body(error);
+        return ResponseEntity.status(ex.getStatus()).body(error);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

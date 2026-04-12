@@ -37,6 +37,14 @@ public class Transfer {
     @CreationTimestamp
     private OffsetDateTime createdAt;
 
+    @PrePersist
+    public void prePersist() {
+        if (createdAt == null) {
+            createdAt = OffsetDateTime.now();
+        }
+    }
+
+
     public static Transfer create( Wallet payer, Wallet payee, BigDecimal amount ) {
 
         if (payer == null)
