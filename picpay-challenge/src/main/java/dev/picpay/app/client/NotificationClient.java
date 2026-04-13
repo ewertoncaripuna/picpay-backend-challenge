@@ -15,8 +15,11 @@ public class NotificationClient {
         notificationRestClient.get()
                 .uri("/notify")
                 .retrieve()
+                .onStatus(status -> !status.is2xxSuccessful(),
+                        (req, res) -> {
+                            throw new RuntimeException("Error notifying transfer service");
+                        })
                 .toBodilessEntity();
-
     }
 
 }
