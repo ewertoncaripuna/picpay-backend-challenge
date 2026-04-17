@@ -29,7 +29,6 @@ public class GlobalExceptionHandler {
                 ex.getStatus(),
                 request
         );
-
         return ResponseEntity.status(ex.getStatus()).body(error);
     }
 
