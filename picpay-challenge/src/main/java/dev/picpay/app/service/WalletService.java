@@ -1,6 +1,7 @@
 package dev.picpay.app.service;
 
 import dev.picpay.app.entity.Wallet;
+import dev.picpay.app.exception.business.validation.InvalidDepositAmountException;
 import dev.picpay.app.exception.business.wallet.WalletNotFoundException;
 import dev.picpay.app.repository.WalletRepository;
 import jakarta.transaction.Transactional;
@@ -24,19 +25,11 @@ public class WalletService {
                 );
     }
 
-    public Wallet findPayer(UUID id) {
+    public Wallet findOrThrow(UUID id, String role) {
 
         return walletRepository.findById(id)
                 .orElseThrow(() ->
-                        new WalletNotFoundException("payer", id)
-                );
-    }
-
-    public Wallet findPayee(UUID id) {
-
-        return walletRepository.findById(id)
-                .orElseThrow(() ->
-                        new WalletNotFoundException("payee", id)
+                        new WalletNotFoundException(role, id)
                 );
     }
 
@@ -45,7 +38,7 @@ public class WalletService {
     public Wallet deposit(UUID walletId, BigDecimal amount) {
 
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Invalid deposit amount");
+            throw new InvalidDepositAmountException();
         }
 
         Wallet wallet = findById(walletId);

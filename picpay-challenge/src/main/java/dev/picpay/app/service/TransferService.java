@@ -25,9 +25,8 @@ public class TransferService {
     @Transactional
     public TransferResponseDto transfer(TransferRequestDto request) {
 
-        Wallet payer = walletService.findPayer(request.payerId());
-
-        Wallet payee = walletService.findPayee(request.payeeId());
+        Wallet payer = walletService.findOrThrow(request.payerId(), "payer");
+        Wallet payee = walletService.findOrThrow(request.payeeId(), "payee");
 
         if (!payer.getUser().canTransfer())
             throw new MerchantCannotTransferException();

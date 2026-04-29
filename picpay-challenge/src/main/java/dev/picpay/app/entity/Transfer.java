@@ -47,15 +47,6 @@ public class Transfer {
 
     public static Transfer create( Wallet payer, Wallet payee, BigDecimal amount ) {
 
-        if (payer == null)
-            throw new PayerWalletRequiredException();
-
-        if (payee == null)
-            throw new PayeeWalletRequiredException();
-
-        if (amount == null || amount.signum() <= 0)
-            throw new AmountPositiveValueException();
-
         if (payer.equals(payee))
             throw new SameWalletTransferException(payer.getId());
 
