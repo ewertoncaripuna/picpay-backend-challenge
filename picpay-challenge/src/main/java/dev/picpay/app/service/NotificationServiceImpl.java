@@ -16,11 +16,17 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     public void notifyTransfer(Transfer transfer) {
 
-        log.info("Enviando notificação da transferência {}", transfer.getId());
+        try {
+            log.info("Enviando notificação da transferência {}", transfer.getId());
 
-        notificationClient.notifyTransfer();
+            notificationClient.notifyTransfer();
 
-        log.info("Notificação enviada com sucesso {}", transfer.getId());
+            log.info("Notificação enviada com sucesso {}", transfer.getId());
+
+        } catch (Exception ex) {
+            log.error("Erro ao enviar notificação da transferência {}", transfer.getId(), ex);
+            throw ex;
+        }
     }
 
 }

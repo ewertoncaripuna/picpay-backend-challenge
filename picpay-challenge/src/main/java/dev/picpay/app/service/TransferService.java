@@ -9,8 +9,10 @@ import dev.picpay.app.web.dto.TransferRequestDto;
 import dev.picpay.app.web.dto.TransferResponseDto;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TransferService {
@@ -30,16 +32,18 @@ public class TransferService {
         if (!payer.getUser().canTransfer())
             throw new MerchantCannotTransferException();
 
-        payer.debit(request.amount());
         authorizationService.authorize();
+        payer.debit(request.amount());
         payee.credit(request.amount());
 
         Transfer transfer = Transfer.create( payer, payee, request.amount() );
         transferRepository.save(transfer);
 
         try {
-           notificationService.notifyTransfer(transfer);
-        } catch (Exception ignored) {}
+            notificationService.notifyTransfer(transfer);
+        } catch (Exception ex) {
+            log.warn("Notification failed but transfer completed. transferId={}", transfer.getId());
+        }
 
         return new TransferResponseDto(
                 transfer.getId(),

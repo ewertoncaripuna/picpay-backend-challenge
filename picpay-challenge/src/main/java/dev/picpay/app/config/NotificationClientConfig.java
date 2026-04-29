@@ -11,7 +11,7 @@ public class NotificationClientConfig {
     public RestClient notificationRestClient() {
 
         return RestClient.builder()
-                .baseUrl("https://util.devi.tools/api/v21")
+                .baseUrl("https://util.devi.tools/api/v1")
                 .build();
 
     }

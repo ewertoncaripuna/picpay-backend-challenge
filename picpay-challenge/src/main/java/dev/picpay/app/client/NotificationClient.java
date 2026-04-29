@@ -11,14 +11,9 @@ public class NotificationClient {
     private final RestClient notificationRestClient;
 
     public void notifyTransfer() {
-
-        notificationRestClient.get()
+        notificationRestClient.post()
                 .uri("/notify")
                 .retrieve()
-                .onStatus(status -> !status.is2xxSuccessful(),
-                        (req, res) -> {
-                            throw new RuntimeException("Error notifying transfer service");
-                        })
                 .toBodilessEntity();
     }
 
