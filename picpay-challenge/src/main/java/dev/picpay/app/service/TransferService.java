@@ -1,6 +1,5 @@
 package dev.picpay.app.service;
 
-
 import dev.picpay.app.entity.Transfer;
 import dev.picpay.app.entity.Wallet;
 import dev.picpay.app.exception.business.user.MerchantCannotTransferException;
@@ -11,6 +10,8 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -23,34 +24,55 @@ public class TransferService {
     private final NotificationService notificationService;
 
     @Transactional
-    public TransferResponseDto transfer(TransferRequestDto request) {
+    public TransferResponseDto transfer(TransferRequestDto request, UUID transactionId) {
 
         Wallet payer = walletService.findOrThrow(request.payerId(), "payer");
         Wallet payee = walletService.findOrThrow(request.payeeId(), "payee");
 
-        if (!payer.getUser().canTransfer())
+        if (!payer.getUser().canTransfer()) {
             throw new MerchantCannotTransferException();
-
-        authorizationService.authorize();
-        payer.debit(request.amount());
-        payee.credit(request.amount());
-
-        Transfer transfer = Transfer.create( payer, payee, request.amount() );
-        transferRepository.save(transfer);
-
-        try {
-            notificationService.notifyTransfer(transfer);
-        } catch (Exception ex) {
-            log.warn("Notification failed but transfer completed. transferId={}", transfer.getId());
         }
 
+        authorizationService.authorize();
+
+        return transferRepository.findByTransactionId(transactionId)
+                .map(this::mapToResponse)
+                .orElseGet(() -> {
+
+                    payer.debit(request.amount());
+                    payee.credit(request.amount());
+
+                    Transfer transfer = Transfer.create(
+                            payer,
+                            payee,
+                            request.amount(),
+                            transactionId
+                    );
+
+                    Transfer savedTransfer = transferRepository.saveAndFlush(transfer);
+
+                    try {
+                        notificationService.notifyTransfer(savedTransfer);
+                    } catch (Exception ex) {
+                        log.warn(
+                                "Notification failed but transfer completed. transferId={}",
+                                savedTransfer.getId()
+                        );
+                    }
+
+                    return mapToResponse(savedTransfer);
+                });
+    }
+
+
+
+    private TransferResponseDto mapToResponse(Transfer transfer) {
         return new TransferResponseDto(
                 transfer.getId(),
-                payer.getId(),
-                payee.getId(),
+                transfer.getPayer().getId(),
+                transfer.getPayee().getId(),
                 transfer.getAmount(),
                 transfer.getCreatedAt()
         );
     }
 }
-

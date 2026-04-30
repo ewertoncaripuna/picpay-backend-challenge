@@ -15,7 +15,10 @@ import java.util.UUID;
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table( name = "tb_transfer")
+@Table( name = "tb_transfer",
+        uniqueConstraints = {
+        @UniqueConstraint(name = "uk_transaction_id", columnNames = "transaction_id")
+})
 public class Transfer {
 
     @Id
@@ -37,24 +40,35 @@ public class Transfer {
     @CreationTimestamp
     private OffsetDateTime createdAt;
 
-    @PrePersist
-    public void prePersist() {
-        if (createdAt == null) {
-            createdAt = OffsetDateTime.now();
-        }
-    }
+    @Column(unique = true, nullable = false,name="transaction_id")
+    private UUID transactionId;
 
 
-    public static Transfer create( Wallet payer, Wallet payee, BigDecimal amount ) {
 
-        if (payer.equals(payee))
+    public static Transfer create(Wallet payer, Wallet payee, BigDecimal amount, UUID transactionId) {
+
+        if (payer == null)
+            throw new PayerWalletRequiredException();
+
+        if (payee == null)
+            throw new PayeeWalletRequiredException();
+
+        if (amount == null || amount.signum() <= 0)
+            throw new AmountPositiveValueException();
+
+        if (transactionId == null)
+            throw new IllegalArgumentException("transactionId cannot be null or blank");
+
+        if (payer.equals(payee)) {
             throw new SameWalletTransferException(payer.getId());
+        }
 
         Transfer transfer = new Transfer();
 
         transfer.payer = payer;
         transfer.payee = payee;
         transfer.amount = amount;
+        transfer.transactionId = transactionId;
 
         return transfer;
     }
