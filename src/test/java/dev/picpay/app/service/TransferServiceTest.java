@@ -2,14 +2,17 @@ package dev.picpay.app.service;
 
 import dev.picpay.app.entity.User;
 import dev.picpay.app.entity.Wallet;
+import dev.picpay.app.event.TransferCreatedEvent;
 import dev.picpay.app.repository.TransferRepository;
 import dev.picpay.app.web.dto.TransferRequestDto;
 import dev.picpay.app.web.dto.TransferResponseDto;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -35,7 +38,7 @@ class TransferServiceTest {
     private AuthorizationService authorizationService;
 
     @Mock
-    private NotificationService notificationService;
+    private ApplicationEventPublisher eventPublisher;
 
     @Test
     void shouldTransferSuccessfully() {
@@ -77,7 +80,15 @@ class TransferServiceTest {
         verify(authorizationService).authorize();
         verify(payer).debit(request.amount());
         verify(payee).credit(request.amount());
-        verify(notificationService).notifyTransfer(any());
+
+        ArgumentCaptor<TransferCreatedEvent> captor =
+                ArgumentCaptor.forClass(TransferCreatedEvent.class);
+
+        verify(eventPublisher).publishEvent(captor.capture());
+
+        TransferCreatedEvent event = captor.getValue();
+
+        assertNotNull(event);
 
         assertNotNull(response);
     }

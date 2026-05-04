@@ -2,6 +2,7 @@ package dev.picpay.app.service;
 
 import dev.picpay.app.entity.Transfer;
 import dev.picpay.app.entity.Wallet;
+import dev.picpay.app.event.TransferCreatedEvent;
 import dev.picpay.app.exception.business.user.MerchantCannotTransferException;
 import dev.picpay.app.repository.TransferRepository;
 import dev.picpay.app.web.dto.TransferRequestDto;
@@ -9,6 +10,7 @@ import dev.picpay.app.web.dto.TransferResponseDto;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -21,7 +23,8 @@ public class TransferService {
     private final WalletService walletService;
     private final TransferRepository transferRepository;
     private final AuthorizationService authorizationService;
-    private final NotificationService notificationService;
+    private final ApplicationEventPublisher eventPublisher;
+
 
     @Transactional
     public TransferResponseDto transfer(TransferRequestDto request, UUID transactionId) {
@@ -51,14 +54,7 @@ public class TransferService {
 
                     Transfer savedTransfer = transferRepository.saveAndFlush(transfer);
 
-                    try {
-                        notificationService.notifyTransfer(savedTransfer);
-                    } catch (Exception ex) {
-                        log.warn(
-                                "Notification failed but transfer completed. transferId={}",
-                                savedTransfer.getId()
-                        );
-                    }
+                    eventPublisher.publishEvent(new TransferCreatedEvent(savedTransfer));
 
                     return mapToResponse(savedTransfer);
                 });
